@@ -28,6 +28,7 @@ import DashboardRangkuman from './components/Rangkuman/DashboardRangkuman';
 import HalamanSelesai from './components/Selesai/HalamanSelesai';
 import HalamanSertifikat from './components/Sertifikat/HalamanSertifikat';
 import FormKelas from './components/Kelas/FormKelas';
+import FormPesanan from './components/Pesanan/FormPesanan';
 
 const App = () => {
   return (
@@ -44,6 +45,8 @@ const App = () => {
         <Route path="/cancel" element={<CancelPayments />} />
         <Route path="/ubah" element={<UbahPayment />} />
         <Route path="/pesanan" element={<PesananIndex />} />
+        <Route path="/pesanan/tambah" element={<FormPesanan />} />
+<Route path="/pesanan/edit/:id" element={<FormPesanan />} />
         <Route path="/kelas" element={<BerandaKelas />} />
         <Route path="/kelas/tambah" element={<FormKelas />} />
         <Route path="/kelas/edit/:id" element={<FormKelas />} />

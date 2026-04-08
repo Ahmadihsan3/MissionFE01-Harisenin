@@ -1,95 +1,115 @@
-import React from 'react';
+import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 
-const OrderlistPesanan = ({ data = [] }) => {
-  // Objek untuk membedakan warna status
-  const statusStyles = {
-    'Berhasil': 'bg-green-100 text-green-500',
-    'Gagal': 'bg-red-100 text-red-500',
-    'Belum Bayar': 'bg-orange-50 text-orange-400'
+const OrderlistPesanan = ({ data = [], onDelete }) => {
+  const navigate = useNavigate();
+  const [currentPage, setCurrentPage] = useState(1);
+  const dataPerPage = 5;
+
+  // Urutkan berdasarkan ID terbaru (biar yang baru ditambah muncul paling atas)
+  const sortedData = [...data].sort((a, b) => b.id - a.id);
+
+  const indexOfLastData = currentPage * dataPerPage;
+  const indexOfFirstData = indexOfLastData - dataPerPage;
+  const currentItems = sortedData.slice(indexOfFirstData, indexOfLastData);
+  const totalPages = Math.ceil(sortedData.length / dataPerPage);
+
+  // Helper untuk format Rupiah
+  const formatIDR = (price) => {
+    return new Intl.NumberFormat('id-ID', {
+      style: 'currency',
+      currency: 'IDR',
+      maximumFractionDigits: 0
+    }).format(price);
   };
 
   return (
     <section className="flex-1">
-      {/* Container Putih Besar */}
-      <div className="bg-white p-6 rounded-xl border border-gray-100 shadow-sm min-h-[600px] flex flex-col">
-        
-        {/* 1. Header Area (Filter & Search) - Muncul 1x di atas */}
-        <div className="flex flex-col lg:flex-row justify-between items-center mb-8 gap-4 border-b pb-6">
-          <div className="flex gap-8 w-full lg:w-auto overflow-x-auto">
-            {['Semua Pesanan', 'Menunggu', 'Berhasil', 'Gagal'].map((tab, i) => (
-              <button key={tab} className={`pb-4 text-sm font-semibold whitespace-nowrap ${i === 0 ? 'text-orange-500 border-b-2 border-orange-500' : 'text-gray-400'}`}>
-                {tab}
-              </button>
-            ))}
+      <div className="bg-white rounded-3xl border border-gray-100 shadow-sm overflow-hidden">
+        <div className="p-6 border-b border-gray-50 flex justify-between items-center bg-gray-50/30">
+          <div>
+            <h3 className="font-bold text-gray-700">Daftar Transaksi Pelanggan</h3>
+            <p className="text-[10px] text-gray-400 uppercase tracking-widest font-bold">Log Pesanan Lokal</p>
           </div>
-          
-          <div className="flex gap-3 w-full lg:w-auto">
-            <div className="relative flex-grow lg:w-64">
-              <input type="text" placeholder="Cari Kelas" className="w-full border rounded-lg pl-4 pr-10 py-2 text-sm outline-none bg-gray-50 focus:ring-1 focus:ring-orange-400" />
-              <span className="absolute right-3 top-2.5 text-xs">🔍</span>
-            </div>
-            <select className="border rounded-lg px-4 py-2 text-sm text-gray-500 bg-white outline-none">
-              <option>Urutkan</option>
-            </select>
-          </div>
+          <span className="text-xs font-bold bg-white px-4 py-1.5 rounded-full border border-gray-100 shadow-sm">
+            {sortedData.length} Pesanan
+          </span>
         </div>
 
-        {/* 2. List Pesanan - Melakukan Looping Langsung di Sini */}
-        <div className="space-y-6 flex-grow">
-          {data.length > 0 ? (
-            data.map((order, index) => (
-              <div key={index} className="border rounded-lg overflow-hidden bg-white shadow-sm">
-                {/* Bagian Atas Kartu */}
-                <div className="px-4 py-3 flex justify-between items-center border-b border-gray-100">
-                  <div className="text-[11px] md:text-xs text-gray-500">
-                    No. Invoice: <span className="text-blue-500 font-semibold">{order.id}</span>
-                    <span className="mx-3 text-gray-200">|</span>
-                    Waktu Pembayaran: <span className="text-gray-600">{order.date}</span>
-                  </div>
-                  <span className={`px-3 py-1 rounded text-[10px] font-bold ${statusStyles[order.status] || 'bg-gray-100'}`}>
-                    {order.status}
-                  </span>
+        <div className="divide-y divide-gray-50">
+          {currentItems.length > 0 ? (
+            currentItems.map((item) => (
+              <div key={item.id} className="p-5 flex flex-col sm:flex-row sm:items-center gap-4 hover:bg-gray-50/50 transition-colors">
+                
+                {/* Badge Inisial Nama (Karena pesanan pelanggan biasanya tidak pakai gambar profil kelas) */}
+                <div className="w-12 h-12 rounded-2xl bg-blue-100 flex items-center justify-center text-blue-600 font-black text-lg flex-shrink-0">
+                  {item.customerName ? item.customerName.charAt(0).toUpperCase() : '?'}
                 </div>
 
-                {/* Bagian Tengah Kartu */}
-                <div className="p-4 flex justify-between items-center">
-                  <div className="flex items-center gap-4">
-                    <div className="w-12 h-12 bg-gray-200 rounded flex-shrink-0">
-                      <img src="assets/pesanan.jpg" alt="thumb" className="w-full h-full object-cover rounded" />
-                    </div>
-                    <h4 className="text-sm font-bold text-gray-700 leading-tight max-w-xs md:max-w-md">
-                      {order.title}
-                    </h4>
+                {/* Info Utama */}
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-2">
+                    <h4 className="font-bold text-gray-800 truncate">{item.customerName}</h4>
+                    <span className={`text-[9px] px-2 py-0.5 rounded-md font-bold uppercase ${
+                      item.status === 'Selesai' ? 'bg-green-100 text-green-600' : 'bg-orange-100 text-orange-600'
+                    }`}>
+                      {item.status}
+                    </span>
                   </div>
-                  <div className="text-right border-l pl-6 md:pl-10">
-                    <p className="text-[10px] text-gray-400 uppercase">Harga</p>
-                    <p className="font-extrabold text-gray-800 text-sm md:text-base">{order.price}</p>
-                  </div>
+                  <p className="text-xs text-gray-500 font-medium">{item.className}</p>
+                  <p className="text-[10px] text-gray-400 mt-0.5">{item.orderDate} • {item.paymentMethod}</p>
                 </div>
 
-                {/* Bagian Bawah Kartu */}
-                <div className="px-4 py-3 bg-gray-50/30 flex justify-between items-center border-t border-gray-100">
-                  <span className="text-[11px] text-gray-400">Total Pembayaran</span>
-                  <span className="font-bold text-green-500">{order.price}</span>
+                {/* Harga */}
+                <div className="text-right sm:text-right">
+                  <p className="text-blue-600 font-black text-sm">{formatIDR(item.totalPrice)}</p>
+                </div>
+
+                {/* Actions */}
+                <div className="flex gap-2 ml-auto sm:ml-4">
+                  <button 
+                    onClick={() => navigate(`/pesanan/edit/${item.id}`)} // SUDAH SINKRON KE PESANAN
+                    className="p-2.5 text-blue-500 bg-blue-50 rounded-xl hover:bg-blue-500 hover:text-white transition-all shadow-sm"
+                    title="Edit Pesanan"
+                  >
+                    ✏️
+                  </button>
+                  <button 
+                    onClick={() => onDelete(item.id)}
+                    className="p-2.5 text-red-500 bg-red-50 rounded-xl hover:bg-red-500 hover:text-white transition-all shadow-sm"
+                    title="Hapus"
+                  >
+                    🗑️
+                  </button>
                 </div>
               </div>
             ))
           ) : (
-            <div className="text-center py-20 text-gray-400 italic">Belum ada pesanan yang tersedia.</div>
+            <div className="p-20 text-center">
+              <div className="text-4xl mb-4">🛒</div>
+              <p className="text-gray-400 italic text-sm">Belum ada pesanan yang tercatat.</p>
+            </div>
           )}
         </div>
 
-        {/* 3. Pagination - Muncul 1x di paling bawah */}
-        <div className="flex justify-center md:justify-end items-center mt-10 gap-2 border-t pt-6">
-           <button className="w-8 h-8 flex items-center justify-center border rounded text-gray-400">{'<'}</button>
-           {[1, 2, 3].map(num => (
-             <button key={num} className={`w-8 h-8 flex items-center justify-center rounded text-sm font-medium ${num === 1 ? 'bg-[#F39C12] text-white' : 'text-gray-500 border'}`}>
-               {num}
-             </button>
-           ))}
-           <button className="w-8 h-8 flex items-center justify-center border rounded text-gray-400">{'>'}</button>
-        </div>
-
+        {/* Pagination */}
+        {totalPages > 1 && (
+          <div className="p-4 flex justify-center gap-1.5 bg-gray-50/30 border-t border-gray-50">
+            {[...Array(totalPages)].map((_, i) => (
+              <button
+                key={i + 1}
+                onClick={() => setCurrentPage(i + 1)}
+                className={`w-8 h-8 rounded-lg font-bold text-[10px] transition-all ${
+                  currentPage === i + 1 
+                  ? 'bg-blue-600 text-white shadow-md shadow-blue-100' 
+                  : 'bg-white border border-gray-200 text-gray-400 hover:border-blue-300'
+                }`}
+              >
+                {i + 1}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
     </section>
   );
